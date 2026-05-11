@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engineering Beyond Gravity - Robotics Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            background: "#050816",
+            surface: "#0B1220",
+            neon: { blue: "#00f0ff", cyan: "#00ffff" }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --background-start-rgb: 5, 8, 22;
+      --background-end-rgb: 11, 18, 32;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      color: white;
+      background: linear-gradient(to bottom, transparent, rgb(var(--background-end-rgb))) rgb(var(--background-start-rgb));
+      background-attachment: fixed;
+    }
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+    .glass-card {
+      background-color: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    }
+    .bg-grid-pattern {
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+    
+    /* Scroll Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* Mobile Menu Fade */
+    #mobile-menu.menu-active {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #mobile-menu {
+      display: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen relative overflow-auto">
+
+  <!-- Background Effects -->
+  <div class="fixed inset-0 z-0 bg-grid-pattern opacity-30 pointer-events-none"></div>
+  <div class="fixed top-[-20%] left-[-10%] w-[50%] h-[50%] bg-neon-blue/20 rounded-full blur-[150px] pointer-events-none z-0"></div>
+  <div class="fixed bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-neon-cyan/20 rounded-full blur-[150px] pointer-events-none z-0"></div>
+
+  <!-- Navigation -->
+  <nav class="fixed w-full z-50 glass-card border-b-0 py-4 px-6 md:px-12 flex justify-between items-center transition-all bg-[#050816]/80">
+    <h1 class="font-orbitron text-xl md:text-2xl font-bold tracking-wider text-neon-cyan">ROBO.ENG</h1>
+    
+    <!-- Mobile Menu Button -->
+    <button id="mobile-menu-btn" class="md:hidden text-white hover:text-neon-cyan w-10 h-10 flex items-center justify-center transition-colors focus:outline-none">
+      <i data-lucide="menu" id="menu-icon"></i>
+    </button>
+    
+    <!-- Desktop Menu -->
+    <div class="hidden md:flex gap-8 text-sm uppercase tracking-widest font-medium text-gray-300 items-center">
+      <a href="#about" class="hover:text-neon-cyan transition-colors" data-i18n="navAbout">About</a>
+      <a href="#projects" class="hover:text-neon-cyan transition-colors" data-i18n="navProjects">Projects</a>
+      <a href="#skills" class="hover:text-neon-cyan transition-colors" data-i18n="navSkills">Skills</a>
+      <a href="#board" class="hover:text-neon-cyan transition-colors" data-i18n="navBoard">Board</a>
+      <a href="#contact" class="hover:text-neon-cyan transition-colors" data-i18n="navContact">Contact</a>
+      
+      <!-- Language Switcher -->
+      <div class="relative ml-4">
+        <select id="lang-switcher" onchange="changeLanguage(this.value)" class="glass-card appearance-none bg-transparent text-neon-cyan px-4 py-1.5 rounded-full border border-neon-cyan/30 text-xs font-bold cursor-pointer hover:bg-neon-cyan/10 transition-colors focus:outline-none">
+          <option value="ko" class="bg-surface text-white">KR (한국어)</option>
+          <option value="en" class="bg-surface text-white">EN (English)</option>
+          <option value="zh" class="bg-surface text-white">CN (中文)</option>
+          <option value="ja" class="bg-surface text-white">JP (日本語)</option>
+        </select>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu Overlay -->
+  <div id="mobile-menu" class="fixed inset-0 bg-[#050816]/95 backdrop-blur-xl z-40 flex-col items-center justify-center space-y-8">
+    <a href="#about" class="mobile-link text-white hover:text-neon-cyan transition-colors text-3xl font-orbitron font-bold" data-i18n="navAbout">About</a>
+    <a href="#projects" class="mobile-link text-white hover:text-neon-cyan transition-colors text-3xl font-orbitron font-bold" data-i18n="navProjects">Projects</a>
+    <a href="#skills" class="mobile-link text-white hover:text-neon-cyan transition-colors text-3xl font-orbitron font-bold" data-i18n="navSkills">Skills</a>
+    <a href="#board" class="mobile-link text-white hover:text-neon-cyan transition-colors text-3xl font-orbitron font-bold" data-i18n="navBoard">Board</a>
+    <a href="#contact" class="mobile-link text-white hover:text-neon-cyan transition-colors text-3xl font-orbitron font-bold" data-i18n="navContact">Contact</a>
+    
+    <select onchange="changeLanguage(this.value);" id="mobile-lang-switcher" class="mt-8 bg-[#0B1220] text-neon-cyan px-8 py-3 rounded-full border border-neon-cyan/30 text-lg font-bold cursor-pointer focus:outline-none">
+      <option value="ko">KR (한국어)</option>
+      <option value="en">EN (English)</option>
+      <option value="zh">CN (中文)</option>
+      <option value="ja">JP (日本語)</option>
+    </select>
+  </div>
+
+  <!-- Hero Section -->
+  <section id="hero" class="relative z-10 min-h-screen flex flex-col items-center justify-center pt-20 px-6 text-center">
+    <div class="max-w-4xl mx-auto space-y-6">
+      <div class="inline-block px-4 py-1.5 rounded-full border border-neon-blue/30 bg-neon-blue/10 text-neon-blue text-sm font-medium tracking-wider mb-4 animate-pulse" data-i18n="heroBadge">
+        ROBOTICS SOFTWARE ENGINEER
+      </div>
+      <h1 class="font-orbitron text-5xl md:text-7xl font-bold leading-tight mb-4 tracking-tighter">
+        ENGINEERING <br class="md:hidden" />
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-neon-blue to-neon-cyan" style="-webkit-background-clip: text; background-clip: text; color: transparent;">BEYOND GRAVITY</span>
+      </h1>
+      <p class="text-lg md:text-xl text-gray-400 font-light max-w-2xl mx-auto leading-relaxed" data-i18n="heroDesc">
+        ROS, AI, Embedded 기술 기반의 <br class="hidden md:block"/> 자율 시스템을 개발하는 혁신적인 로봇 엔지니어입니다.
+      </p>
+      
+      <div class="pt-10 flex flex-col sm:flex-row items-center justify-center gap-6">
+        <a href="#projects" class="px-8 py-3.5 rounded-full font-bold bg-white text-background hover:bg-neon-cyan border border-transparent transition-all duration-300" data-i18n="heroBtn">
+          EXPLORE PROJECTS
+        </a>
+        <div class="flex gap-4">
+          <a href="https://github.com" target="_blank" rel="noreferrer" class="p-3.5 rounded-full glass-card hover:border-neon-blue/50 hover:text-neon-blue transition-all">
+            <i data-lucide="github" style="width: 22px; height: 22px;"></i>
+          </a>
+          <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="p-3.5 rounded-full glass-card hover:border-neon-blue/50 hover:text-neon-blue transition-all">
+            <i data-lucide="linkedin" style="width: 22px; height: 22px;"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    <a href="#about" class="absolute bottom-10 animate-bounce text-gray-500 hover:text-neon-cyan transition-colors">
+      <i data-lucide="chevron-down" style="width: 32px; height: 32px;"></i>
+    </a>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="relative z-10 py-16 md:py-24 px-6 max-w-6xl mx-auto reveal">
+    <div class="flex flex-col md:flex-row gap-16 items-center">
+      <div class="md:w-1/2 space-y-6">
+        <h2 class="font-orbitron text-3xl md:text-5xl font-bold" data-i18n="aboutTitle">ABOUT ME</h2>
+        <div class="w-20 h-1 bg-neon-blue shadow-[0_0_10px_#00f0ff]"></div>
+        <p class="text-gray-300 leading-relaxed font-light text-lg" data-i18n="aboutP1">
+          저는 로봇의 인지와 판단, 그리고 제어의 끝없는 가능성을 탐구합니다. 최첨단 로보틱스 기술과 인공지능을 융합하여 인간의 삶을 실질적으로 변화시키는 자율 주행 로봇 시스템을 설계하고 개발합니다.
+        </p>
+        <p class="text-gray-300 leading-relaxed font-light text-lg" data-i18n="aboutP2">
+          기계적인 움직임에 인텔리전스를 부여하여, 어제 불가능했던 것을 오늘 현실로 만들어내는 것이 저의 목표입니다.
+        </p>
+      </div>
+      <div class="md:w-1/2 relative w-full">
+        <div class="aspect-square max-w-md mx-auto rounded-2xl relative group overflow-hidden border-2 border-white/10 shadow-2xl shadow-neon-blue/10">
+          <div class="absolute inset-0 bg-neon-blue/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10 mix-blend-overlay"></div>
+          <img src="https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 grayscale hover:grayscale-0" alt="Robotics Engineer">
+          
+          <!-- 모서리 꾸밈 요소 -->
+          <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-neon-cyan z-20 m-4 opacity-70"></div>
+          <div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-neon-cyan z-20 m-4 opacity-70"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills Section -->
+  <section id="skills" class="relative z-10 py-16 md:py-24 px-6 bg-black/40 border-y border-white/5 reveal">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16">
+          <h2 class="font-orbitron text-3xl md:text-5xl font-bold inline-block relative" data-i18n="skillsTitle">
+            TECHNICAL ARSENAL
+            <span class="absolute -bottom-4 left-1/2 -translate-x-1/2 w-1/2 h-1 bg-neon-cyan shadow-[0_0_10px_#00ffff]"></span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="glass-card rounded-xl p-8 hover:-translate-y-2 transition-transform duration-300 group">
+            <i data-lucide="bot" class="text-neon-blue mb-6 border border-neon-blue/30 p-3 rounded-lg w-14 h-14 bg-neon-blue/10 group-hover:bg-neon-blue/20 transition-colors"></i>
+            <h3 class="font-orbitron text-xl font-bold mb-4">ROS / ROS2</h3>
+            <ul class="text-gray-400 space-y-2 text-sm">
+              <li>• Navigation Stack (Nav2)</li>
+              <li>• Sensor Fusion & Calibration</li>
+              <li>• Custom Node / Plugin Dev</li>
+              <li>• URDF, Gazebo Simulation</li>
+            </ul>
+          </div>
+          <div class="glass-card rounded-xl p-8 hover:-translate-y-2 transition-transform duration-300 group">
+            <i data-lucide="brain-circuit" class="text-neon-cyan mb-6 border border-neon-cyan/30 p-3 rounded-lg w-14 h-14 bg-neon-cyan/10 group-hover:bg-neon-cyan/20 transition-colors"></i>
+            <h3 class="font-orbitron text-xl font-bold mb-4">AI / CV / SLAM</h3>
+            <ul class="text-gray-400 space-y-2 text-sm">
+              <li>• LiDAR & Visual SLAM</li>
+              <li>• Deep Learning in Robotics</li>
+              <li>• OpenCV, PCL</li>
+              <li>• Object Detection & Tracking</li>
+            </ul>
+          </div>
+          <div class="glass-card rounded-xl p-8 hover:-translate-y-2 transition-transform duration-300 group">
+            <i data-lucide="code" class="text-neon-blue mb-6 border border-neon-blue/30 p-3 rounded-lg w-14 h-14 bg-neon-blue/10 group-hover:bg-neon-blue/20 transition-colors"></i>
+            <h3 class="font-orbitron text-xl font-bold mb-4">Software Eng.</h3>
+            <ul class="text-gray-400 space-y-2 text-sm">
+              <li>• Modern C++ / Python</li>
+              <li>• Multi-threading / IPC</li>
+              <li>• CI/CD & Docker</li>
+              <li>• System Architecture Design</li>
+            </ul>
+          </div>
+          <div class="glass-card rounded-xl p-8 hover:-translate-y-2 transition-transform duration-300 group">
+            <i data-lucide="cpu" class="text-neon-cyan mb-6 border border-neon-cyan/30 p-3 rounded-lg w-14 h-14 bg-neon-cyan/10 group-hover:bg-neon-cyan/20 transition-colors"></i>
+            <h3 class="font-orbitron text-xl font-bold mb-4" data-i18n="embeddedTitle">Embedded</h3>
+            <ul class="text-gray-400 space-y-2 text-sm">
+              <li>• RTOS (FreeRTOS)</li>
+              <li>• Microcontrollers (STM32)</li>
+              <li>• CAN, SPI, I2C 통신</li>
+              <li>• Motor Control (PID)</li>
+            </ul>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- Projects Section -->
+  <section id="projects" class="relative z-10 py-16 md:py-24 px-6 max-w-6xl mx-auto reveal">
+    <h2 class="font-orbitron text-3xl md:text-5xl font-bold mb-16 text-center" data-i18n="projTitle">ROBOTICS PROJECTS</h2>
+    
+    <div class="space-y-24">
+      <div class="flex flex-col lg:flex-row gap-10 items-center">
+        <div class="lg:w-7/12 glass-card rounded-2xl p-2 relative group overflow-hidden h-[300px] md:h-[400px] w-full">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10"></div>
+          <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=1200&auto=format&fit=crop" class="object-cover w-full h-full absolute inset-0 group-hover:scale-105 transition-transform duration-700"/>
+        </div>
+        <div class="lg:w-5/12 space-y-6">
+          <h3 class="font-orbitron text-2xl font-bold text-neon-blue">Autonomous Delivery AMR</h3>
+          <p class="text-gray-400 text-sm md:text-base leading-relaxed" data-i18n="proj1Desc">
+            복잡한 실내 환경에서 동적 장애물을 회피하며 목적지까지 안전하게 주행하는 자율 이동 로봇 파이프라인 개발. 2D LiDAR 기반 SLAM과 DWA 로컬 플래너를 결합하여 개발.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 bg-surface border border-white/10 rounded-full text-xs font-medium">ROS</span>
+            <span class="px-3 py-1 bg-surface border border-white/10 rounded-full text-xs font-medium">C++</span>
+            <span class="px-3 py-1 bg-surface border border-white/10 rounded-full text-xs font-medium">NavStack</span>
+            <span class="px-3 py-1 bg-surface border border-white/10 rounded-full text-xs font-medium">Cartographer</span>
+          </div>
+          <button class="text-sm font-bold text-white border-b border-neon-blue pb-1 hover:text-neon-blue transition-colors" data-i18n="viewDetailsBtn">
+            VIEW DETAILS ↗
+          </button>
+        </div>
+      </div>
+      <div class="flex flex-col lg:flex-row-reverse gap-10 items-center">
+        <div class="lg:w-7/12 glass-card rounded-2xl p-2 relative group overflow-hidden h-[300px] md:h-[400px] w-full">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10"></div>
+          <img src="https://images.unsplash.com/photo-1589254065878-42c9da997008?q=80&w=1200&auto=format&fit=crop" class="object-cover w-full h-full absolute inset-0 group-hover:scale-105 transition-transform duration-700"/>
+        </div>
+        <div class="lg:w-5/12 space-y-6">
+          <h3 class="font-orbitron text-2xl font-bold text-neon-cyan">6-DoF Robotic Arm Manipulation</h3>
+          <p class="text-gray-400 text-sm md:text-base leading-relaxed" data-i18n="proj2Desc">
+            컴퓨터 비전을 활용한 6자유도 로봇 팔 정밀 조작 시스템. 카메라 인식을 통해 객체의 Pose를 추정하고 궤적을 생성하여 빈 피킹(Bin-picking) 작업 수행.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 bg-surface border border-white/10 rounded-full text-xs font-medium">ROS2</span>
+            <span class="px-3 py-1 bg-surface border border-white/10 rounded-full text-xs font-medium">Python</span>
+            <span class="px-3 py-1 bg-surface border border-white/10 rounded-full text-xs font-medium">MoveIt2</span>
+            <span class="px-3 py-1 bg-surface border border-white/10 rounded-full text-xs font-medium">OpenCV</span>
+          </div>
+          <button class="text-sm font-bold text-white border-b border-neon-cyan pb-1 hover:text-neon-cyan transition-colors" data-i18n="viewDetailsBtn2">
+            VIEW DETAILS ↗
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Board Section -->
+  <section id="board" class="relative z-10 py-16 md:py-24 px-6 max-w-6xl mx-auto border-t border-white/5 reveal">
+    <h2 class="font-orbitron text-3xl md:text-5xl font-bold mb-16 text-center text-transparent bg-clip-text bg-gradient-to-r from-neon-blue to-neon-cyan" style="-webkit-background-clip: text; background-clip: text; color: transparent;">COMMUNITY BOARD</h2>
+    
+    <div id="board-container" class="bg-[#0B1220] border border-white/10 rounded-xl overflow-hidden shadow-xl min-h-[400px]">
+      <!-- 렌더링 영역 (JS로 제어) -->
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="relative z-10 py-16 md:py-24 px-6 border-t border-white/5 bg-[#050816] reveal">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col lg:flex-row gap-16 justify-between">
+        
+        <!-- Left Info -->
+        <div class="lg:w-1/2 space-y-8">
+          <div class="border-l-4 border-blue-600 pl-4">
+            <h2 class="font-bold text-2xl md:text-3xl text-white" data-i18n="contactDirectTitle">Direct Inquiry: 이메일 문의</h2>
+          </div>
+          <p class="text-gray-400 text-sm md:text-base leading-relaxed" data-i18n="contactDirectDesc">
+            궁금하신 점이나 제안사항이 있으시면 아래 양식을 통해 직접 메일을 보내주세요. 확인 후 최대한 빨리 답변 드리겠습니다.
+          </p>
+  
+          <div class="space-y-4 pt-4 text-gray-300">
+            <div class="flex">
+              <span class="font-bold w-32" data-i18n="contactDept">Department:</span>
+              <span data-i18n="contactDeptVal">로봇자동화공학부</span>
+            </div>
+            <div class="flex">
+              <span class="font-bold w-32">Tel:</span>
+              <span>010-1234-5678</span>
+            </div>
+            <div class="flex">
+              <span class="font-bold w-32">e-mail:</span>
+              <span>kimdg0417@dongyang.ac.kr</span>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Right Form -->
+        <div class="lg:w-1/2">
+          <div class="bg-[#0B1220] border border-white/10 rounded-xl p-8 shadow-lg">
+            <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-6">
+              
+              <div class="space-y-2">
+                <label class="block text-sm font-bold text-gray-300" data-i18n="contactFormName">이름 / 소속</label>
+                <input type="text" id="contact-name" name="이름_소속" required placeholder="성함을 입력해 주세요" class="w-full bg-[#151c2c] border border-white/5 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors" data-i18n-placeholder="contactFormNamePH">
+              </div>
+              
+              <div class="space-y-2">
+                <label class="block text-sm font-bold text-gray-300" data-i18n="contactFormContact">연락처 / 이메일</label>
+                <input type="text" id="contact-phone" name="연락처" required placeholder="답변받으실 연락처를 입력해 주세요" class="w-full bg-[#151c2c] border border-white/5 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors" data-i18n-placeholder="contactFormContactPH">
+              </div>
+  
+              <div class="space-y-2">
+                <label class="block text-sm font-bold text-gray-300" data-i18n="contactFormMsg">문의 내용</label>
+                <textarea id="contact-msg" name="문의내용" required placeholder="문의하실 내용을 입력해 주세요" rows="5" class="w-full bg-[#151c2c] border border-white/5 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors resize-none" data-i18n-placeholder="contactFormMsgPH"></textarea>
+              </div>
+  
+              <button type="submit" class="w-full bg-[#0052cc] hover:bg-blue-600 text-white font-bold py-4 rounded-lg transition-colors duration-300" data-i18n="contactFormSubmit">
+                질문 보내기
+              </button>
+            </form>
+          </div>
+        </div>
+  
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="relative z-10 py-8 text-center text-gray-500 text-sm border-t border-white/5">
+    <p data-i18n="footerText">© 2024 Robotics Software Engineer. System Operational.</p>
+  </footer>
+
+  <!-- Script for Icons and Translations -->
+  <script>
+    lucide.createIcons();
+
+    const translations = {
+      ko: {
+        navAbout: "소개", navProjects: "프로젝트", navSkills: "기술 스택", navContact: "연락처",
+        heroBadge: "로보틱스 소프트웨어 엔지니어",
+        heroDesc: "ROS, AI, Embedded 기술 기반의 <br class=\"hidden md:block\"/> 자율 시스템을 개발하는 혁신적인 로봇 엔지니어 김동건입니다.",
+        heroBtn: "프로젝트 보기",
+        aboutTitle: "내 소개",
+        aboutP1: "저는 로봇의 인지와 판단, 그리고 제어의 끝없는 가능성을 탐구합니다. 최첨단 로보틱스 기술과 인공지능을 융합하여 인간의 삶을 실질적으로 변화시키는 자율 주행 로봇 시스템을 설계하고 개발합니다.",
+        aboutP2: "기계적인 움직임에 인텔리전스를 부여하여, 어제 불가능했던 것을 오늘 현실로 만들어내는 것이 저의 목표입니다.",
+        skillsTitle: "기술 스택", embeddedTitle: "임베디드",
+        projTitle: "로보틱스 프로젝트",
+        proj1Desc: "복잡한 실내 환경에서 동적 장애물을 회피하며 목적지까지 안전하게 주행하는 자율 이동 로봇 파이프라인 개발. 2D LiDAR 기반 SLAM과 DWA 로컬 플래너를 결합하여 개발.",
+        proj2Desc: "컴퓨터 비전을 활용한 6자유도 로봇 팔 정밀 조작 시스템. 카메라 인식을 통해 객체의 Pose를 추정하고 궤적을 생성하여 빈 피킹(Bin-picking) 작업 수행.",
+        viewDetailsBtn: "자세히 보기 ↗", viewDetailsBtn2: "자세히 보기 ↗",
+        contactDirectTitle: "Direct Inquiry: 이메일 문의",
+        contactDirectDesc: "궁금하신 점이나 제안사항이 있으시면 아래 양식을 통해 직접 메일을 보내주세요. 확인 후 최대한 빨리 답변 드리겠습니다.",
+        contactDept: "Department:",
+        contactDeptVal: "로봇자동화공학부",
+        contactFormName: "이름 / 소속", contactFormNamePH: "성함을 입력해 주세요",
+        contactFormContact: "연락처 / 이메일", contactFormContactPH: "답변받으실 연락처를 입력해 주세요",
+        contactFormMsg: "문의 내용", contactFormMsgPH: "문의하실 내용을 입력해 주세요",
+        contactFormSubmit: "질문 보내기",
+        footerText: "© 2024 로보틱스 소프트웨어 엔지니어 김동건. 시스템 정상 작동 중."
+      },
+      en: {
+        navAbout: "About", navProjects: "Projects", navSkills: "Skills", navContact: "Contact",
+        heroBadge: "ROBOTICS SOFTWARE ENGINEER",
+        heroDesc: "I am Kim Dong-geon, an innovative robotics engineer <br class=\"hidden md:block\"/> developing autonomous systems based on ROS, AI, and Embedded technologies.",
+        heroBtn: "EXPLORE PROJECTS",
+        aboutTitle: "ABOUT ME",
+        aboutP1: "I explore the endless possibilities of perception, decision-making, and control in robotics. By fusing cutting-edge robotics technology with artificial intelligence, I design and develop autonomous robot systems that tangibly transform human lives.",
+        aboutP2: "My goal is to endow mechanical movements with intelligence, making tomorrow's reality out of yesterday's impossibilities.",
+        skillsTitle: "TECHNICAL ARSENAL", embeddedTitle: "Embedded",
+        projTitle: "ROBOTICS PROJECTS",
+        proj1Desc: "Developed an autonomous mobile robot pipeline navigating safely to destinations while avoiding dynamic obstacles in complex indoor environments. Combined 2D LiDAR-based SLAM with DWA local planner.",
+        proj2Desc: "Precision 6-DoF robot arm manipulation system using computer vision. Executed bin-picking tasks by estimating object poses via camera recognition and generating trajectories.",
+        viewDetailsBtn: "VIEW DETAILS ↗", viewDetailsBtn2: "VIEW DETAILS ↗",
+        contactDirectTitle: "Direct Inquiry",
+        contactDirectDesc: "If you have any questions or proposals, please send an email directly using the form below. I will reply as soon as possible.",
+        contactDept: "Department:", contactDeptVal: "Robotics and Automation Engineering",
+        contactFormName: "Name / Organization", contactFormNamePH: "Enter your name",
+        contactFormContact: "Contact / Email", contactFormContactPH: "Enter your contact information",
+        contactFormMsg: "Message", contactFormMsgPH: "Enter your message",
+        contactFormSubmit: "Send Question",
+        footerText: "© 2024 Robotics Software Engineer Kim Dong-geon. System Operational."
+      },
+      zh: {
+        navAbout: "关于我", navProjects: "项目", navSkills: "技能", navContact: "联系",
+        heroBadge: "机器人软件工程师",
+        heroDesc: "我是金东建，一名创新的机器人工程师，<br class=\"hidden md:block\"/>专注于开发基于ROS、人工智能和嵌入式技术的自主系统。",
+        heroBtn: "探索项目",
+        aboutTitle: "关于我",
+        aboutP1: "我探索机器人在感知、决策和控制方面的无限可能。通过将尖端机器人技术与人工智能相结合，我设计并开发自主移动机器人系统，切实改变人类的生活。",
+        aboutP2: "我的目标是为机械运动赋予智能，将昨天的“不可能”变成今天的现实。",
+        skillsTitle: "技术库", embeddedTitle: "嵌入式系统",
+        projTitle: "机器人项目",
+        proj1Desc: "在复杂的室内环境中，开发了避开动态障碍物并安全导航至目的地的自主移动机器人系统。结合了基于2D雷达的SLAM定位和DWA局部路径规划仪。",
+        proj2Desc: "基于计算机视觉的6自由度机械臂精确操纵系统。通过摄像头识别估计目标姿态并生成运动轨迹，执行从料筐中抓取(Bin-picking)任务。",
+        viewDetailsBtn: "查看详情 ↗", viewDetailsBtn2: "查看详情 ↗",
+        contactDirectTitle: "直接咨询: 电子邮件",
+        contactDirectDesc: "如果您有任何疑问或建议，请通过下方的表单直接发送邮件。我将尽快回复您。",
+        contactDept: "所属部门:", contactDeptVal: "机器人与自动化工程系",
+        contactFormName: "姓名 / 组织", contactFormNamePH: "请输入您的姓名",
+        contactFormContact: "联系方式 / 电子邮箱", contactFormContactPH: "请输入您的联系方式",
+        contactFormMsg: "咨询内容", contactFormMsgPH: "请输入您的留言内容",
+        contactFormSubmit: "发送问题",
+        footerText: "© 2024 机器人软件工程师 金东建。 系统运行中。"
+      },
+      ja: {
+        navAbout: "自己紹介", navProjects: "プロジェクト", navSkills: "スキル", navContact: "お問い合わせ",
+        heroBadge: "ロボティクス・ソフトウェア・エンジニア",
+        heroDesc: "私はキム・ドンゴンです。ROS、AI、組み込み技術に基づく<br class=\"hidden md:block\"/>自律システムを開発する革新的なロボティクスエンジニアです。",
+        heroBtn: "プロジェクトを見る",
+        aboutTitle: "ABOUT ME",
+        aboutP1: "私はロボットの認知、判断、制御の無限の可能性を探求しています。最先端のロボティクス技術と人工知能を融合させ、人々の生活を実質的に変える自律走行ロボットシステムを設計および開発します。",
+        aboutP2: "機械的な動きに知能を与え、昨日不可能だったことを今日実現することが私の目標です。",
+        skillsTitle: "技術スタック", embeddedTitle: "組み込みシステム",
+        projTitle: "ロボティクスプロジェクト",
+        proj1Desc: "複雑な屋内環境において動的障害物を回避し、目的地まで安全に走行する自律移動ロボット(AMR)のパイプライン開発。2D LiDARベースのSLAMとDWAローカルプランナーを連携。",
+        proj2Desc: "コンピュータビジョンを活用した6自由度ロボットアームの精密操作システム。カメラ認識による物体の姿勢推定から軌道生成を行い、バラ積みピッキング(Bin-picking)を実行。",
+        viewDetailsBtn: "詳細を見る ↗", viewDetailsBtn2: "詳細を見る ↗",
+        contactDirectTitle: "Direct Inquiry: メールでのお問い合わせ",
+        contactDirectDesc: "ご質問やご提案がございましたら、以下のフォームから直接メールをお送りください。確認後、できるだけ早くお返事いたします。",
+        contactDept: "所属:", contactDeptVal: "ロボット自動化工学科",
+        contactFormName: "お名前 / 所属", contactFormNamePH: "お名前を入力してください",
+        contactFormContact: "連絡先 / メールアドレス", contactFormContactPH: "ご返信先の連絡先を入力してください",
+        contactFormMsg: "お問い合わせ内容", contactFormMsgPH: "お問い合わせ内容を入力してください",
+        contactFormSubmit: "送信する",
+        footerText: "© 2024 ロボティクスエンジニア キム・ドンゴン. システム稼働中."
+      }
+    };
+    
+    // --- Mobile Menu & Intersection Observer & Lang Sync ---
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+    const menuIcon = document.getElementById('menu-icon');
+    let isMenuOpen = false;
+
+    mobileBtn.addEventListener('click', () => {
+      isMenuOpen = !isMenuOpen;
+      if(isMenuOpen) {
+        mobileMenu.classList.add('menu-active');
+        menuIcon.setAttribute('data-lucide', 'x');
+        document.body.style.overflow = 'hidden'; // stop background scroll
+      } else {
+        mobileMenu.classList.remove('menu-active');
+        menuIcon.setAttribute('data-lucide', 'menu');
+        document.body.style.overflow = 'auto';
+      }
+      lucide.createIcons();
+    });
+
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        isMenuOpen = false;
+        mobileMenu.classList.remove('menu-active');
+        menuIcon.setAttribute('data-lucide', 'menu');
+        document.body.style.overflow = 'auto';
+        lucide.createIcons();
+      });
+    });
+
+    // Intersection Observer for Scroll Animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Override changeLanguage to sync both select boxes
+    function changeLanguage(lang) {
+      document.getElementById('lang-switcher').value = lang;
+      document.getElementById('mobile-lang-switcher').value = lang;
+      
+      const elements = document.querySelectorAll("[data-i18n]");
+      elements.forEach(element => {
+        const key = element.getAttribute("data-i18n");
+        if (translations[lang] && translations[lang][key]) {
+          element.innerHTML = translations[lang][key];
+        }
+      });
+
+      const placeholders = document.querySelectorAll("[data-i18n-placeholder]");
+      placeholders.forEach(element => {
+        const key = element.getAttribute("data-i18n-placeholder");
+        if (translations[lang] && translations[lang][key]) {
+          element.placeholder = translations[lang][key];
+        }
+      });
+      document.documentElement.lang = lang;
+    }
+
+  </script>
+  
+  <!-- Firebase & Board Scripts (Module) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+    import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-storage.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBqdxJksIS1r61R8diI9QTaAz_Ex-6i1Mg",
+      authDomain: "myworks-296db.firebaseapp.com",
+      projectId: "myworks-296db",
+      storageBucket: "myworks-296db.firebasestorage.app",
+      messagingSenderId: "324113600339",
+      appId: "1:324113600339:web:ae5bf9b333654bf7371ba6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    let posts = [];
+    let currentView = 'list';
+    let selectedPostId = null;
+
+    // Contact form submit
+    window.handleContactSubmit = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('contact-name').value;
+      const phone = document.getElementById('contact-phone').value;
+      const msg = document.getElementById('contact-msg').value;
+
+      try {
+        await addDoc(collection(db, "inbox"), {
+          name, phone, msg, createdAt: new Date().toISOString()
+        });
+        alert("문의가 성공적으로 서버에 전송되었습니다! (답변을 위해 연락드리겠습니다.)");
+        document.getElementById('contact-form').reset();
+      } catch (error) {
+        console.error("Error sending message:", error);
+        alert("오류가 발생했습니다. 다시 시도해주세요.");
+      }
+    };
+
+    window.changeView = (view) => {
+      currentView = view;
+      renderBoard();
+    };
+
+    window.readPost = (id) => {
+      selectedPostId = id;
+      changeView('read');
+    };
+
+    window.renderBoard = () => {
+      const container = document.getElementById('board-container');
+      if(currentView === 'list') {
+        container.innerHTML = `
+          <div class="flex justify-end p-6 border-b border-white/10 bg-[#151c2c]">
+            <button onclick="changeView('write')" class="bg-neon-blue text-background font-bold px-6 py-2 rounded shadow-lg shadow-neon-blue/20 hover:scale-105 transition-transform">새 글 작성 (Write)</button>
+          </div>
+          <table class="w-full text-left">
+            <thead class="text-gray-400 bg-[#0B1220] border-b border-white/10">
+              <tr>
+                <th class="py-4 px-6 w-16 text-center">No</th>
+                <th class="py-4 px-6">제목 (Title)</th>
+                <th class="py-4 px-6 w-32 border-l border-white/5 text-center">작성자</th>
+                <th class="py-4 px-6 w-32 border-l border-white/5 text-center hidden md:table-cell">작성일</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5 bg-[#151c2c]">
+              ${posts.length === 0 ? `<tr><td colspan="4" class="text-center py-12 text-gray-500">데이터를 불러오는 중이거나 작성된 게시글이 없습니다.</td></tr>` : 
+                posts.map((p, i) => `
+                <tr onclick="readPost('${p.id}')" class="hover:bg-white/5 cursor-pointer transition-colors group">
+                  <td class="py-4 px-6 text-gray-500 text-center">${posts.length - i}</td>
+                  <td class="py-4 px-6 text-gray-200 group-hover:text-neon-cyan transition-colors">${p.title} ${p.image ? '<span class="text-sm opacity-60 ml-2">🖼️</span>' : ''}</td>
+                  <td class="py-4 px-6 text-center text-gray-400 border-l border-white/5 text-sm">${p.author || '익명'}</td>
+                  <td class="py-4 px-6 text-center text-sm text-gray-500 border-l border-white/5 hidden md:table-cell">${new Date(p.createdAt).toLocaleDateString()}</td>
+                </tr>
+                `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else if(currentView === 'write' || currentView === 'edit') {
+        const isEdit = currentView === 'edit';
+        const post = isEdit ? posts.find(p => p.id === selectedPostId) : null;
+        
+        container.innerHTML = `
+          <div class="p-8">
+            <h3 class="text-2xl font-bold mb-6">${isEdit ? '게시글 수정' : '새 게시글 작성'}</h3>
+            <div class="space-y-4">
+              <input type="text" id="post-title" placeholder="제목을 입력하세요 (Title)" value="${isEdit ? post.title : ''}" class="w-full bg-[#151c2c] border border-white/5 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-neon-cyan transition-colors">
+              
+              <div class="flex gap-4">
+                <input type="text" id="post-author" placeholder="작성자 이름 (Author)" value="${isEdit ? (post.author || '') : ''}" class="w-1/2 bg-[#151c2c] border border-white/5 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-neon-cyan transition-colors" ${isEdit ? 'disabled' : ''}>
+                <input type="password" id="post-password" placeholder="비밀번호 설정 (수정/삭제 시 필요)" class="w-1/2 bg-[#151c2c] border border-white/5 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-neon-cyan transition-colors">
+              </div>
+              
+              <div class="border border-dashed border-white/20 p-6 rounded bg-[#151c2c] hover:border-neon-cyan transition-colors">
+                <label class="text-sm font-bold text-gray-300 mb-3 block">이미지 첨부 (Image)</label>
+                <input type="file" id="post-image" accept="image/*" class="w-full text-gray-400 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-neon-blue/20 file:text-neon-blue hover:file:bg-neon-blue/30 cursor-pointer">
+              </div>
+
+              <textarea id="post-content" placeholder="내용을 작성하세요 (Content)" rows="8" class="w-full bg-[#151c2c] border border-white/5 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-neon-cyan resize-none transition-colors">${isEdit ? post.content : ''}</textarea>
+              
+              <div class="flex justify-end gap-4 mt-6">
+                <button onclick="changeView('list')" class="px-6 py-3 border border-white/20 rounded-lg text-gray-400 hover:text-white transition">취소 (Cancel)</button>
+                <button id="submit-board-btn" onclick="savePost()" class="bg-neon-blue text-background font-bold px-6 py-3 rounded-lg hover:bg-neon-cyan transition shadow-lg shadow-neon-blue/20">${isEdit ? '수정완료' : '등록하기 (Submit)'}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentView === 'read') {
+        const post = posts.find(p => p.id === selectedPostId);
+        container.innerHTML = `
+          <div class="p-8 border-b border-white/10">
+            <h3 class="text-3xl font-bold text-white mb-4">${post.title}</h3>
+            <div class="flex gap-4 text-sm text-gray-400">
+              <span class="text-neon-cyan font-bold">작성자: ${post.author || '익명'}</span>
+              <span class="opacity-50">|</span>
+              <span>작성일: ${new Date(post.createdAt).toLocaleString()}</span>
+            </div>
+          </div>
+          <div class="p-8 min-h-[300px] bg-[#0d1525]">
+            ${post.image ? `<img src="${post.image}" class="max-w-full h-auto mb-8 rounded-xl max-h-[500px] border border-white/10 shadow-2xl mx-auto block">` : ''}
+            <div class="text-gray-300 whitespace-pre-wrap leading-relaxed text-lg font-light">${post.content}</div>
+          </div>
+          <div class="p-6 bg-[#151c2c] flex justify-between border-t border-white/10">
+            <button onclick="changeView('list')" class="px-5 py-2 text-gray-400 border border-white/10 rounded hover:text-white transition">← 목록으로 돌아가기</button>
+            <div class="flex gap-4">
+              <button onclick="promptAction('edit')" class="text-blue-400 px-5 py-2 border border-blue-400/30 bg-blue-500/10 rounded hover:bg-blue-500/20 transition">수정</button>
+              <button onclick="promptAction('delete')" class="text-red-400 px-5 py-2 border border-red-400/30 bg-red-400/10 rounded hover:bg-red-500/20 transition">삭제</button>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    window.savePost = async () => {
+      const title = document.getElementById('post-title').value;
+      const content = document.getElementById('post-content').value;
+      const pass = document.getElementById('post-password').value;
+      const author = document.getElementById('post-author').value || '익명';
+      const fileInput = document.getElementById('post-image');
+
+      if(!title || !content || !pass) {
+        alert("제목, 비밀번호, 내용을 모두 입력해주세요!");
+        return;
+      }
+
+      const submitBtn = document.getElementById('submit-board-btn');
+      const originalText = submitBtn.innerText;
+      submitBtn.innerText = "서버로 저장 중...";
+      submitBtn.disabled = true;
+
+      try {
+        let imageUrl = null;
+        const isEdit = currentView === 'edit';
+        const postIdx = isEdit ? posts.findIndex(p => p.id === selectedPostId) : -1;
+
+        if (isEdit && posts[postIdx].password !== pass) {
+          alert("비밀번호가 다릅니다! 수정할 수 없습니다.");
+          submitBtn.innerText = originalText;
+          submitBtn.disabled = false;
+          return;
+        }
+
+        if(fileInput.files[0]) {
+          const file = fileInput.files[0];
+          if(file.size > 5 * 1024 * 1024) { 
+            alert("5MB 이하 이미지만 첨부 가능합니다."); 
+            submitBtn.innerText = originalText;
+            submitBtn.disabled = false;
+            return; 
+          }
+          
+          const reader = new FileReader();
+          const base64Str = await new Promise(resolve => {
+            reader.onloadend = () => resolve(reader.result);
+            reader.readAsDataURL(file);
+          });
+          
+          const imageRef = ref(storage, `board_images/${Date.now()}_${file.name}`);
+          await uploadString(imageRef, base64Str, 'data_url');
+          imageUrl = await getDownloadURL(imageRef);
+        } else if (isEdit) {
+          imageUrl = posts[postIdx].image || null;
+        }
+
+        if (isEdit) {
+          await updateDoc(doc(db, "posts", selectedPostId), {
+            title, content, image: imageUrl
+          });
+        } else {
+          await addDoc(collection(db, "posts"), {
+            title, content, author, password: pass, image: imageUrl, createdAt: Date.now()
+          });
+        }
+
+        await loadPosts();
+        changeView('list');
+      } catch (err) {
+        console.error("Firebase Error:", err);
+        alert("저장 중 오류가 발생했습니다. 권한이나 네트워크를 확인해 주세요.");
+        submitBtn.innerText = originalText;
+        submitBtn.disabled = false;
+      }
+    };
+
+    window.promptAction = async (action) => {
+      const pass = prompt((action === 'edit' ? '수정' : '삭제') + "하려면 글 작성 시 설정한 비밀번호를 입력해주세요:");
+      if(!pass) return;
+      
+      const p = posts.find(x => x.id === selectedPostId);
+      if(p.password !== pass) {
+        alert("비밀번호가 일치하지 않습니다.");
+        return;
+      }
+      
+      if(action === 'delete') {
+        if(confirm("정말로 이 게시글을 삭제하시겠습니까? (서버에서도 영구 삭제됩니다)")) {
+          try {
+            await deleteDoc(doc(db, "posts", selectedPostId));
+            await loadPosts();
+            changeView('list');
+          } catch (err) {
+            console.error(err);
+            alert("서버 삭제 중 오류가 발생했습니다.");
+          }
+        }
+      } else {
+        changeView('edit');
+      }
+    };
+
+    async function loadPosts() {
+      try {
+        const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+        const querySnapshot = await getDocs(q);
+        posts = [];
+        querySnapshot.forEach((docSnap) => {
+          posts.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        renderBoard();
+      } catch (err) {
+        console.error("Firebase Fetch Error:", err);
+        posts = [];
+        renderBoard();
+      }
+    }
+
+    // Initialize Board Data from Firebase
+    loadPosts();
+
+    // 초기 페이지 로드 시 언어 적용
+    changeLanguage(document.getElementById('lang-switcher').value);
+  </script>
+</body>
+</html>
